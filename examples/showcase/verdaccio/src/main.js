@@ -9,6 +9,13 @@ const APP_DIR = `${HOME}/verdaccio`;
 const PORT = 4873;
 const START_TIMEOUT_MS = 120000;
 const MAX_LOG_CHARS = 200000;
+// Built by build-verdaccio.sh
+const PART_URLS = Object.entries(import.meta.glob('../pod/verdaccio.tgz.*', {query:'?url', import:'default', eager:true}))
+  .sort(([a], [b]) => a.localeCompare(b))
+  .map(([, url]) => url);
+const BUILD_ID = PART_URLS.join(" ");
+const MARKER = `${APP_DIR}/.prebuilt`;
+const CHUNK = 4 * 1024 * 1024;
 
 const $ = (id) => document.getElementById(id);
 const loadingEl = $("loading");
@@ -60,6 +67,42 @@ const pod = await BrowserPod.boot({
   storageKey:"verdaccio"
 });
 
+async function readFile(path) {
+  let file;
+  try {
+    file = await pod.openFile(path, "utf-8");
+  } catch {
+    return "";
+  }
+  try {
+    return await file.read(await file.getSize());
+  } finally {
+    await file.close();
+  }
+}
+
+// Unpack the prebuilt tarball
+async function installPrebuilt() {
+  if (await readFile(MARKER) === BUILD_ID) return false;
+  setStep("Installing Verdaccio", "First visit only.");
+  const parts = await Promise.all(PART_URLS.map(async (url) => {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`${url} returned ${res.status}`);
+    return res.blob();
+  }));
+  // Gunzip in the page, not the pod
+  const gunzipped = new Blob(parts).stream().pipeThrough(new DecompressionStream("gzip"));
+  const data = await new Response(gunzipped).arrayBuffer();
+  const tar = `${HOME}/verdaccio.tar`;
+  const file = await pod.createFile(tar, "binary");
+  for (let i = 0; i < data.byteLength; i += CHUNK) await file.write(data.slice(i, i + CHUNK));
+  await file.close();
+  const unpack = `rm -rf ${APP_DIR}/node_modules && tar xf ${tar} -C ${APP_DIR} && rm ${tar} && printf '%s' '${BUILD_ID}' > ${MARKER}`;
+  await pod.run("bash", ["-c", unpack], {terminal, cwd:HOME});
+  if (await readFile(MARKER) !== BUILD_ID) throw new Error("unpacking did not finish");
+  return true;
+}
+
 async function writeFile(path, text) {
   const file = await pod.createFile(path, "utf-8");
   await file.write(text);
@@ -95,6 +138,12 @@ const terminal = await pod.createCustomTerminal({cols:160, rows:50, onOutput});
 
 // Install Verdaccio if needed
 setStep("Checking Verdaccio", "This page runs the registry, so keep it open while you use it.");
+// setup.sh installs on failure
+try {
+  await installPrebuilt();
+} catch (err) {
+  console.error("[prebuilt]", err);
+}
 const installWatch = setInterval(() => {
   if (logText.includes("Installing Verdaccio")) {
     setStep("Installing Verdaccio", "First run only, this takes a minute or two.");
