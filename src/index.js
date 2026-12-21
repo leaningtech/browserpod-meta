@@ -1,4 +1,4 @@
-const version="4.4.0"
+const version="5.0.0"
 const dynImport = new Function("x", "return import(x)");
 async function loadLibrary()
 {
