@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.env
+.env.local
+
+# pod/ is committed, so
+# the deploy needs no Go.
+
+# Raw go build output.
+build/
