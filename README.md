@@ -219,7 +219,7 @@ Edge has a free monthly allowance; see [pricing](https://browserpod.io/pricing).
 
 ## Runtimes
 
-BrowserPod supports Node.js, Rust and Go, with Python in preview; Ruby will follow.
+BrowserPod supports Node.js, Rust and Go, with Python in preview; Ruby coming soon.
 
 | Runtime  | Availability | Since |
 | ------------- | :------------- | :------------- |
