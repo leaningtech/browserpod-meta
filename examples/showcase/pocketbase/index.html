@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>PocketBase in BrowserPod</title>
+    <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+    <style>
+      html, body { margin: 0; height: 100%; overflow: hidden; font-family: system-ui, sans-serif; }
+      .stage { position: relative; height: 100%; overflow: clip; background: #f6f7fa; }
+      #portal { display: block; width: 100%; height: 100%; border: 0; }
+
+      #overlay { position: absolute; inset: 0; display: grid; place-items: center; background: #f6f7fa; transition: opacity 0.4s ease; }
+      #overlay.done { opacity: 0; pointer-events: none; }
+      .loader { display: grid; justify-items: center; gap: 14px; color: #555; font-size: 14px; }
+      .spinner { width: 28px; height: 28px; border: 3px solid #d5d9e2; border-top-color: #2b5bd7; border-radius: 50%; animation: spin 0.8s linear infinite; }
+      @keyframes spin { to { transform: rotate(360deg); } }
+
+      kbd { padding: 1px 5px; border: 1px solid #555; border-radius: 4px; font: inherit; font-size: 12px; }
+      code { padding: 1px 4px; background: #2c2c2c; border-radius: 4px; font-size: 12px; }
+
+      #terminals { position: absolute; left: 0; right: 0; bottom: 0; height: 320px; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr; gap: 2px; background: #333; transform: translateY(100%); visibility: hidden; transition: transform 0.2s ease, visibility 0s linear 0.2s; box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.25); }
+      #terminals.open { transform: none; visibility: visible; transition: transform 0.2s ease, visibility 0s; }
+      .bar { grid-column: 1 / -1; display: flex; justify-content: space-between; padding: 6px 10px; font-size: 12px; color: #aaa; background: #111; }
+      section { display: grid; grid-template-rows: auto 1fr; min-height: 0; background: #000; }
+      h2 { margin: 0; padding: 6px 10px; font-size: 13px; color: #ccc; background: #1a1a1a; font-weight: 500; }
+      pre { margin: 0; overflow: hidden; }
+
+      #help { position: absolute; left: 16px; bottom: 16px; width: 34px; height: 34px; border: 0; border-radius: 50%; background: #1e1e1e; color: #fff; font: 600 16px system-ui, sans-serif; cursor: pointer; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25); transition: bottom 0.2s ease, opacity 0.2s ease; }
+      #help.hidden { opacity: 0; pointer-events: none; }
+      #terminals.open ~ #help, #terminals.open ~ #info { bottom: 336px; }
+
+      #info { position: absolute; left: 16px; bottom: 16px; width: 380px; max-height: calc(100% - 32px); overflow-y: auto; box-sizing: border-box; padding: 16px 18px; background: #1e1e1e; color: #ddd; font-size: 13px; line-height: 1.55; border-radius: 10px; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.3); transform-origin: bottom left; transform: scale(0.9); opacity: 0; visibility: hidden; transition: transform 0.2s ease, opacity 0.2s ease, visibility 0s linear 0.2s, bottom 0.2s ease; }
+      #info.open { transform: none; opacity: 1; visibility: visible; transition: transform 0.2s ease, opacity 0.2s ease, visibility 0s, bottom 0.2s ease; }
+      #info h3 { margin: 0 24px 8px 0; font-size: 15px; color: #fff; }
+      #info h4 { margin: 14px 0 4px; font-size: 13px; color: #fff; }
+      #info p, #info ul, #info ol { margin: 0; }
+      #info ul, #info ol { padding-left: 18px; }
+      #close { position: absolute; top: 10px; right: 10px; width: 26px; height: 26px; border: 0; border-radius: 50%; background: transparent; color: #aaa; font-size: 18px; cursor: pointer; }
+      #close:hover { background: #333; color: #fff; }
+    </style>
+  </head>
+  <body>
+    <div class="stage">
+      <iframe id="portal"></iframe>
+      <div id="overlay">
+        <div class="loader">
+          <div class="spinner"></div>
+          <div id="status">Booting pod...</div>
+        </div>
+      </div>
+      <div id="terminals">
+        <div class="bar">
+          <span id="login"></span>
+          <span><kbd>Option</kbd> + <kbd>1</kbd> to hide</span>
+        </div>
+        <section>
+          <h2>Server (pocketbase serve --dev)</h2>
+          <pre id="server"></pre>
+        </section>
+        <section>
+          <h2>Shell (/home/user/pb)</h2>
+          <pre id="shell"></pre>
+        </section>
+      </div>
+      <button id="help" class="hidden" title="About this demo">?</button>
+      <div id="info">
+        <button id="close" title="Close">&times;</button>
+        <h3>PocketBase in your browser</h3>
+        <p>
+          This is PocketBase, a backend written in Go, compiled for
+          BrowserPod's <code>linux/wasm32</code> target. It runs entirely in
+          this tab, using a pure Go SQLite driver, with no server behind it.
+        </p>
+
+        <h4>BrowserPod Portal</h4>
+        <p>
+          The dashboard loads through a Portal, a URL that forwards requests
+          to the PocketBase server running inside the pod.
+        </p>
+
+        <h4>Persistent filesystem</h4>
+        <p>
+          Collections, records and uploads are saved in your browser's storage
+          and survive reloads. The demo can be open in one tab at a time.
+        </p>
+
+        <h4>Login</h4>
+        <p id="info-login"></p>
+
+        <h4>Terminals</h4>
+        <p>
+          <kbd>Option</kbd> + <kbd>1</kbd> shows or hides them. Click into a
+          terminal to type.
+        </p>
+        <ul>
+          <li><strong>Server</strong> prints PocketBase's SQL live as you use the dashboard.</li>
+          <li><strong>Shell</strong> is bash in <code>/home/user/pb</code>.</li>
+        </ul>
+
+        <h4>Things to try</h4>
+        <ol>
+          <li>Run <code>ls -la pb_data</code> to see the database and its lock files.</li>
+          <li>Create a collection with a File field and upload an image.</li>
+          <li>Run <code>ls -R pb_data/storage</code> to find the upload on disk.</li>
+          <li>Edit a record and watch the SQL appear in the Server terminal.</li>
+          <li>Reload the page and your data is still there.</li>
+        </ol>
+      </div>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
