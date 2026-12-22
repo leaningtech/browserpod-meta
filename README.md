@@ -22,7 +22,7 @@
   <a href="https://npm.im/@leaningtech/browserpod"><img alt="npm" src="https://img.shields.io/npm/v/@leaningtech/browserpod"></a>
 </p>
 
-Linux-like microVM that runs in the browser with near-instant starts: Node.js, npm, git, bash, Go and Rust. No API key.
+Linux-like microVM that runs in the browser with near-instant starts: Node.js, npm, git, bash, Rust and Go. No API key.
 
 ## Try it in one file
 
@@ -219,7 +219,7 @@ Edge has a free monthly allowance; see [pricing](https://browserpod.io/pricing).
 
 ## Runtimes
 
-BrowserPod supports Node.js, Rust and Go, with Python in preview; Ruby coming soon.
+BrowserPod supports Node.js, Rust and Go, with Python in preview. Ruby coming soon.
 
 | Runtime  | Availability | Since |
 | ------------- | :------------- | :------------- |

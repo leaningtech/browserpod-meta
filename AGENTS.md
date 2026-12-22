@@ -3,8 +3,8 @@
 You are reading this in the `@leaningtech/browserpod` package (or the
 `browserpod-meta` repository). BrowserPod is the microVM that runs in the
 browser: a Linux environment in a browser tab. Programs such as `node`, `bash`,
-`git` and Rust binaries run as processes on a Linux-like kernel, client-side,
-and the user's files stay on their device. This package is a
+`git` and Rust and Go binaries run as processes on a Linux-like kernel,
+client-side, and the user's files stay on their device. This package is a
 small loader: it imports the runtime from BrowserPod's CDN. A pod boots with no
 API key and no account.
 
@@ -54,9 +54,9 @@ and the docs disagree, the docs win.
   an xterm.js one, `createCustomTerminal({ onOutput })` without a UI.
 - **Native npm binaries don't run.** Swap them for Wasm builds with
   `overrides` (e.g. `esbuild` → `esbuild-wasm`, `rollup` → `@rollup/wasm-node`).
-- **What runs:** Node.js 22, Rust programs, Go, git, bash and common command-line
-  tools. Python is a preview only; Ruby and Rails
-  are not available.
+- **What runs:** Node.js 22, Rust and Go programs (compiled with the BrowserPod
+  toolchains), git, bash and common command-line tools. Python is a preview
+  only; Ruby and Rails are not available.
   Chromium-based browsers give the best results; Firefox and Safari work with
   some limitations.
 - Starter project: `npm create browserpod-quickstart`.
