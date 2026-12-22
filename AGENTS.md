@@ -54,8 +54,8 @@ and the docs disagree, the docs win.
   an xterm.js one, `createCustomTerminal({ onOutput })` without a UI.
 - **Native npm binaries don't run.** Swap them for Wasm builds with
   `overrides` (e.g. `esbuild` → `esbuild-wasm`, `rollup` → `@rollup/wasm-node`).
-- **What runs:** Node.js 22, Rust programs, git, bash and common command-line
-  tools. Python is a preview only; Go is coming soon; Ruby and Rails
+- **What runs:** Node.js 22, Rust programs, Go, git, bash and common command-line
+  tools. Python is a preview only; Ruby and Rails
   are not available.
   Chromium-based browsers give the best results; Firefox and Safari work with
   some limitations.
