@@ -4,7 +4,7 @@
   "type": "module",
   "main": "index.js",
   "types": "index.d.ts",
-  "description": "Linux-like microVM that runs in the browser with near-instant starts: Node.js, npm, git, bash and Rust. No API key.",
+  "description": "Linux-like microVM that runs in the browser with near-instant starts: Node.js, npm, git, bash, Rust and Go. No API key.",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/leaningtech/browserpod-meta.git"
@@ -39,7 +39,8 @@
     "code-execution",
     "webcontainer",
     "in-browser",
-    "rust"
+    "rust",
+    "go"
   ],
   "scripts": {
     "prepack": "cp ../../README.md ../../AGENTS.md ../../LICENSE.txt ../../COPYRIGHT.txt ../../src/index.js ../../src/index.d.ts ."

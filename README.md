@@ -22,7 +22,7 @@
   <a href="https://npm.im/@leaningtech/browserpod"><img alt="npm" src="https://img.shields.io/npm/v/@leaningtech/browserpod"></a>
 </p>
 
-Linux-like microVM that runs in the browser with near-instant starts: Node.js, npm, git, bash and Rust. No API key.
+Linux-like microVM that runs in the browser with near-instant starts: Node.js, npm, git, bash, Rust and Go. No API key.
 
 ## Try it in one file
 
@@ -64,7 +64,7 @@ The page boots a pod (BrowserPod's microVM) in the browser tab, connects a termi
 
 - Run AI coding CLIs (Claude Code, Codex, Pi) in the browser without modification
 - Sandbox untrusted and AI-generated code in the user's browser, not on your servers
-- Embed server-side processes (Node.js, git, bash, Rust CLIs) client-side in a web app
+- Embed server-side processes (Node.js, git, bash, Go binaries, Rust CLIs) client-side in a web app
 - Interactive documentation and playgrounds
 
 ## Limits
@@ -80,11 +80,13 @@ The page boots a pod (BrowserPod's microVM) in the browser tab, connects a termi
 
 ## What is BrowserPod?
 
-BrowserPod is a microVM that runs in the browser. 
+BrowserPod is a microVM that runs in the browser.
 
-A Pod boots a Linux-like kernel in WebAssembly, with a small footprint and on-demand loading. It provides multiple language runtimes, including Node.js, Python and Rust, and extensive tools including git, bash, npm and pnpm. Pods run on the end user's browser, with zero latency, near-instant boot, and zero compute costs.
+A Pod boots a Linux-like kernel in WebAssembly, with a small footprint and on-demand loading. It provides multiple language runtimes, including Node.js, Go, Python and Rust, and extensive tools including git, bash, npm and pnpm. Pods run on the end user's browser, with zero latency, near-instant boot, and zero compute costs.
 
-**New in BrowserPod 4.0:** BrowserPod is now free to use for any purpose, under the BrowserPod Community Licence. Unlimited and unmetered. When a pod needs the internet (a public URL, npm, GitHub), you can connect it to **BrowserPod Edge**, a complete networking layer, or provide a custom network backend.
+**New in BrowserPod 5.0:** BrowserPod now supports Go, see [Installing the Go toolchain](https://browserpod.io/docs/guides/installing-go-toolchain).
+
+**New in BrowserPod 4.0:** BrowserPod is free to use for any purpose, under the BrowserPod Community Licence. Unlimited and unmetered. When a pod needs the internet (a public URL, npm, GitHub), you can connect it to **BrowserPod Edge**, a complete networking layer, or provide a custom network backend.
 
 Developers use BrowserPod to **sandbox untrusted and AI-generated code** in the browser, build web applications that **embed server-side processes client-side**, **create interactive documentation and playgrounds** and **run AI coding CLIs in-browser** without modification (e.g., Claude Code, Codex).
 
@@ -101,7 +103,7 @@ Developers use BrowserPod to **sandbox untrusted and AI-generated code** in the 
   &nbsp;&nbsp;
   <img src="assets/icons/Python-Dark.svg" alt="Python (preview)" title="Python (preview)" height="30">
   &nbsp;&nbsp;
-  <img src="assets/icons/GoLang.svg" alt="Go (coming soon)" title="Go (coming soon)" height="30">
+  <img src="assets/icons/GoLang.svg" alt="Go" title="Go" height="30">
 </p>
 
 <p align="center">
@@ -144,7 +146,7 @@ Developers use BrowserPod to **sandbox untrusted and AI-generated code** in the 
 | **Kernel** | BrowserPod's in-browser kernel exposes a comprehensive Linux-compatible syscall interface rather than a limited JavaScript shim. |
 | **WebAssembly executables** | BrowserPod runs full, unmodified WebAssembly builds of native tools and runtimes, running them directly in the users' browser. |
 | **Local execution** | Code runs on the user's device: zero latency between an agent and its code, and no compute cost to you. |
-| **Runtimes** | In-browser runtimes for Node.js, Rust, Python (preview), with Go coming soon. |
+| **Runtimes** | In-browser runtimes for Node.js, Rust and Go, with Python in preview. |
 | **Sandbox** | BrowserPod runs directly in the browser, inheriting its security boundary. |
 | **Filesystem** | A block-based streaming virtual filesystem provides images on demand, and any file changes stay local to the browser session using either IndexedDB or the Origin Private File System (OPFS). |
 | **Fidelity** | The full Node.js runtime is shipped, and supports most frameworks and tools (including React, Angular, Next.js, Express.js and Vite), with Wasm overrides for native dependencies (see [Native binaries](#native-binaries)). Rust CLI tools work unmodified, including jj, ripgrep and Codex. |
@@ -217,14 +219,14 @@ Edge has a free monthly allowance; see [pricing](https://browserpod.io/pricing).
 
 ## Runtimes
 
-BrowserPod supports Node.js and Rust, with Python in preview. Go is coming soon; Ruby will follow.
+BrowserPod supports Node.js, Rust and Go, with Python in preview. Ruby coming soon.
 
 | Runtime  | Availability | Since |
 | ------------- | :------------- | :------------- |
 | Node.js | Live 🟢 | browserpod-1.0 |
 | Rust | Live 🟢 | browserpod-3.0 |
+| Go | Live 🟢 | browserpod-5.0 |
 | Python | Preview 🟠 | — |
-| Go | Coming soon 🟠 | — |
 | Ruby | Planned ⚪ | — |
 
 ## Considerations
